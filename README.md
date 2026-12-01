@@ -11,9 +11,24 @@ normal smart displays are annoying to keep on a desk:
 
 what i'm building with orbit:
 - runs local on a raspberry pi 5 + hailo-8 26 tops m.2 ai module on a dual m.2 hat with a 500gb nvme ssd
-- physical dpdt toggle switch on the top deck kills power to the 6-mic array, plus a mechanical red sliding shutter over the camera lens (speaker playback stays working independently via an i2s dac)
+- physical dpdt toggle switch on the top deck kills power to the 6-mic array, plus a mechanical red sliding shutter over the camera lens (speaker playback stays working independently via the onboard i2s dac on my carrier pcb)
 - actual split 340.4 mL (~300 mL working) acoustic box under the display with two 40mm dayton full-range drivers and passive radiators on a 20v class-d amp
 - 65 degree tilted 10.1" ips touchscreen (1920x1200 rotated into desktop landscape), knurled aluminum volume dial on top, and 24ghz mmwave radar so the screen wakes up when i sit down and sleeps when i walk away
+
+## custom power + i2s dac pcb (`hardware/pcb/`)
+
+instead of wiring loose ch224k, buck converter, and i2s dac breakouts together with messy jumper wires inside the chassis, i designed a custom 2-layer carrier board in kicad (`94 x 58mm`, 0 erc errors, 0 drc errors):
+
+![orbit carrier 3d pcb](docs/pcb_3d_top.png)
+
+![orbit carrier schematic](docs/orbit_carrier.svg)
+
+what is on the board (`hardware/pcb/orbit_carrier.kicad_sch`, `.kicad_pcb`, `gerbers.zip`):
+- usb-c pd 20v trigger using a `CH224K` (cfg1 set with 6.8k resistor + 4a polyfuse `F1`)
+- `TPS54560BDDA` 20v to 5.1v 5a synchronous buck regulator feeding the pi 5 header pins, display, and peripherals
+- `470uF 35V` bulk buffer cap + keyed jst-xh output (`J2`) for the 20v class-d speaker amp
+- isolated `AMS1117-3.3` ldo + `UDA1334ATS` i2s stereo audio dac (`J3` i2s in -> `J4` analog line out) so speaker audio keeps playing even when the privacy switch cuts mic power
+- dual copper ground planes with stitching vias so high-current speaker returns stay out of the analog audio path
 
 ## cad and enclosure
 
@@ -27,20 +42,9 @@ main enclosure details (`cad/README.md` has the full print notes):
 - outer bezel is 250 x 185 x 16mm tilted back at 65 degrees, total chassis depth is 134.4mm
 - top deck holds a removable raised pod for the 70mm respeaker 6-mic board (clears the angled glass underneath), ec11 volume knob, and privacy slide switch
 - split speaker cartridge (`cad/acoustic_chamber.md`) has 3.2mm walls, a 1.2mm deep eva foam gasket groove, and rear passive radiator clamp plates
-- rear panel has 11 vertical exhaust vents above the pi cooler, bottom 4mm desk feet so cold intake air hits the bme680 sensor sled first, and removable sleds for the amp, buck, and pd trigger
+- rear panel has 11 vertical exhaust vents above the pi cooler and bottom 4mm desk feet so cold intake air hits the bme680 sensor sled first
 
 all `.step`, `.stl`, and full assembly step files (`orbit-10-fit-assembly.step` / `orbit-10-printable-assembly.step`) are in [`cad/export/`](cad/export).
-
-## power and wiring
-
-running a 20w stereo amp + pi 5 + 10.1" touch display off a 5v phone charger makes the pi brown out the second bass drops. so power runs off a 65w usb-c pd laptop brick:
-
-![power distribution](docs/power_wiring_diagram.png)
-
-- ch224k pd trigger negotiates 20v on the rear inlet sled
-- 20v feeds the tpa3116d2 amp directly with a 470uf low-esr buffer cap
-- pololu d24v50f5 (5v 5a synchronous buck) steps 20v down cleanly to feed the pi 5 header pins, hailo hat, and screen (~34.5w worst-case peak estimate)
-- single star ground at the ch224k negative terminal keeps speaker return current away from the mic array and i2c bus
 
 ## ui and firmware scripts
 
@@ -78,7 +82,7 @@ Orbit/
 │       ├── orbit-10-drawings.svg
 │       ├── verification.json
 │       └── parts/                # 22 .step and 22 .stl files ready to slice
-├── docs/                         # diagrams, renders, and ui previews
+├── docs/                         # pcb renders, schematic svg, cad preview, ui mockups
 ├── firmware/
 │   ├── screen_test.py
 │   ├── audio_test.py
@@ -87,6 +91,12 @@ Orbit/
 │   ├── radar_presence.py
 │   └── npu_bench.py
 └── hardware/
+    ├── pcb/
+    │   ├── orbit_carrier.kicad_pro
+    │   ├── orbit_carrier.kicad_prl
+    │   ├── orbit_carrier.kicad_sch
+    │   ├── orbit_carrier.kicad_pcb
+    │   └── gerbers.zip           # jlcpcb fabrication gerbers + drill files
     ├── parts.md
     ├── wiring.md
     ├── display_setup.md

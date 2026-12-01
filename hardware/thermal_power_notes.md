@@ -14,11 +14,11 @@ if everything is running wide open at the same time:
 | radar, bme680, cam, leds, dac | 3.3v / 5v | 0.3a | 1.5w | peripherals + status rgbw ring |
 | total estimated peak | - | - | ~34.5w | all subsystems maxed out |
 
-## why 20v usb-c pd + pololu d24v50f5
+## why 20v usb-c pd + tps54560bdda carrier pcb
 a standard 5v 3a (15w) phone brick will trip brownout warnings the second the speaker amp pulls peak bass current.
-- ch224k triggers 20v @ 3.25a (65w) from a laptop gan brick, giving plenty of headroom over the 34.5w peak estimate.
-- 20v goes straight to the tpa3116d2 amp with a 470uf low-esr cap to soak up bass spikes.
-- all 5v logic loads (pi 5 + hat + display + usb mic array) total around ~4.3a worst case, so a 3a buck converter would run too close to limit. sized a pololu d24v50f5 (true 5v 5a continuous synchronous step-down) feeding pin 2/6 on the pi header.
+- `CH224K` on `orbit_carrier` triggers 20v @ 3.25a (65w) from a laptop gan brick, giving plenty of headroom over the 34.5w peak estimate.
+- 20v goes straight to `J2` for the tpa3116d2 amp with a 470uf 35v low-esr cap (`C3`) on the board to soak up bass spikes.
+- all 5v logic loads (pi 5 + hat + display + usb mic array) total around ~4.3a worst case, so a 3a buck regulator would run too close to limit. designed the carrier pcb around `TPS54560BDDA` (5a continuous synchronous buck, `54.9k`/`10.2k` feedback = 5.10v out) feeding dual `+5V` pins on `J3` to the pi header.
 
 ## enclosure airflow and fan curve
 - total heat inside the closed shell should sit around 18-22w under load.

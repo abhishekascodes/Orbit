@@ -15,13 +15,13 @@ display, camera, and sensors:
 - sk6812 rgbw led strip (went with rgbw over plain rgb so warm white alerts look nice)
 - dpdt slide switch on top + physical sliding shutter on the bezel to kill mic/cam hardware completely
 
-audio:
+custom carrier pcb + audio (`hardware/pcb/`):
+- custom 2-layer kicad board (`orbit_carrier.kicad_pcb`) combining usb-c pd 20v trigger (`CH224K`), 5.1v 5a buck (`TPS54560BDDA`), 3.3v ldo (`AMS1117-3.3`), `UDA1334ATS` i2s stereo dac, 470uf 35v bulk filter cap, and jst-xh harness headers
 - respeaker 6-mic circular array inside the removable raised pod on the top deck (needs foam isolation so speaker bass doesnt rattle the mics)
-- adafruit uda1334a i2s stereo dac breakout so speaker playback keeps working even when the mic array is switched off
-- tpa3116d2 stereo class-d amp board running straight off 20v
+- tpa3116d2 stereo class-d amp board running straight off the 20v pcb output (`J2`) and line-out (`J4`)
 - 2x dayton audio dma45-4 1.5" 4-ohm drivers + 2x dma45-pr 1.5" passive radiators inside the sealed split ~300cc chamber
 
 power and mounting notes:
-running a stereo amp + pi 5 + 10.1" display off a standard 5v phone brick will immediately brown out the pi when bass hits. instead i'm using a ch224k usb-c pd decoy negotiating 20v from a 65w laptop gan charger. 20v goes straight to the amp with a 470uf buffer cap, and a pololu d24v50f5 (5v 5a synchronous buck) drops 20v down cleanly for the pi, screen, and sensors.
+running a stereo amp + pi 5 + 10.1" display off a standard 5v phone brick will immediately brown out the pi when bass hits. plugging a 65w laptop gan charger into `J1` on the carrier pcb negotiates 20v via `CH224K`, sends 20v straight to the amp with the 470uf cap smoothing bass spikes, and steps down to 5.1v 5a cleanly through `TPS54560BDDA`.
 
 also mounted the bme680 on its own open sled down by the 4mm desk foot gap so it pulls cool room air before it passes over the pi heatsink.

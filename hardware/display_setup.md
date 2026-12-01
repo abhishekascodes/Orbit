@@ -5,7 +5,7 @@ bring-up notes for rotating the waveshare 10.1" dsi lcd (e) (1200x1920 native po
 panel specs:
 - native panel resolution is 1200 x 1920 portrait, connected over dsi ribbon to pi 5 cam/disp 0
 - capacitive multi-touch over i2c (goodix gt911 / ft6336)
-- runs off the 5v buck rail (~650-700ma at full backlight)
+- runs off the 5v rail from the carrier pcb (~650-700ma at full backlight)
 
 ## rotating 90 degrees into landscape
 because the screen sits wide on the desk (1920x1200), wayfire needs a 90 degree transform in `~/.config/wayfire.ini`:
