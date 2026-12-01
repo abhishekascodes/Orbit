@@ -1,31 +1,16 @@
-# Acoustic Sub-Enclosure and Speaker Baffle
+# acoustic sub-enclosure notes
 
-Calculated the internal box volume and baffle cutouts for the bottom audio section so the speakers actually have bass.
+how i sized the internal speaker cartridge (`acoustic_sub_box` in `chassis.py`) so the speakers sit in their own sealed air space under the screen instead of echoing through the electronics cavity.
 
-## Why a separate sealed sub-enclosure?
-Normal smart speakers sound like tin cans because they either use tiny 1-watt phone speakers or throw drivers into an open plastic shell with zero acoustic sealing.
+## why isolate the speaker box
+if you mount 40mm drivers straight into a single open plastic case:
+- passive radiators completely stop working because any gap around usb ports, cooling vents, or bezel seams bleeds air pressure.
+- air pulses inside the chassis rattle the respeaker mic board on the top deck and stress ribbon cables.
 
-With two passive radiators, the box has to be 100% airtight:
-1. Passive radiators work like an acoustic mass-spring system driven by internal air pressure waves from the active drivers. If there is even a 1mm pinhole air leak, internal pressure drops, the passive radiators stop moving, and you lose all low-end.
-2. An open cavity would blow pressurized air pulses straight into the Pi 5 heatsink and shake ribbon cables loose.
-3. Air movement inside the chassis would vibrate the ReSpeaker microphones on the top deck and cause audio feedback loops.
-
-## Box volume math (Vb target = ~300cc)
-- Active drivers: 2x Dayton DMA45-4 (40mm full-range, 4 ohm, 20W peak, Fs = 130Hz)
-- Passive radiators: 2x Dayton ND65-PR (50mm tuned disc radiators)
-
-Internal cavity sizing:
-- Internal width: 226.0mm
-- Internal height: 34.0mm
-- Internal depth: 42.0mm
-- Gross internal volume: 226 * 34 * 42 = 322,728 mm3 (~322.7 cc)
-- Subtracting driver magnet / frame displacement: ~11 cc per driver (~22 cc total)
-- Net acoustic volume (Vb): ~300.7 cc
-
-With 300cc net volume, the dual 50mm passive radiators tune the box down from the raw 130Hz driver resonance to around ~85Hz. That is low enough to give deep, clean vocal presence and solid kick drum punch without muddy distortion.
-
-## Baffle layout & cutouts
-- Front baffle: Two 40.5mm circular cutouts spaced 140mm apart for good stereo separation across the 250mm front width.
-- Screw pattern: 4x M2.5 mounting screw holes on a 46mm bolt circle diameter per driver.
-- Bottom plate: Two 52.0mm cutouts on the bottom face firing downward toward the desk surface for the passive radiators. The 15mm clearance feet on the base give the radiators plenty of breathing room.
-- Perimeter seal: Added a 1.5mm tongue-and-groove channel along the mating edge to seat a soft TPU/silicone gasket so the box is completely airtight when screwed down.
+## box geometry and volume math
+- modeled as a split two-chamber box (`190mm` wide x `45.2mm` deep x `51.5mm` tall outer) with `3.2mm` walls and a `3.2mm` center divider wall so left and right channels don't fight each other.
+- dry empty air volume measured directly from the solid model (`verification.json`): `170.19 mL` left + `170.19 mL` right = **`340.39 mL` total**.
+- once two Dayton DMA45-4 driver baskets/magnets and rear DMA45-PR passive radiators sit inside the chambers, net working air volume drops right down to our **`~300 mL` target** (`150cc` per driver).
+- front baffles (`speaker_baffle_left` and `speaker_baffle_right`) have `41.5mm` speaker cutouts and radial `2.8mm` slots covering both `48mm` and `50.2mm` Dayton DMA45-4 mounting bolt circles.
+- rear face holds two `44.2mm` chamber openings paired with `passive_radiator_plate` clamps (`50.5mm` flange pocket) firing into the aft plenum.
+- perimeter face has a continuous `1.2mm` deep x `1.6mm` wide gasket channel around both chambers for 2mm closed-cell eva foam tape, plus two `3mm` rear wire pass-through bores that need silicone/hot-glue sealing once speaker wires are pulled through.

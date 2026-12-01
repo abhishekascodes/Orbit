@@ -1,48 +1,35 @@
-# Display and Touchscreen Configuration
+# 10.1" display and touch setup
 
-Setup notes for the 10.1-inch 1200x1920 IPS capacitive touchscreen on Raspberry Pi 5.
+bring-up notes for rotating the waveshare 10.1" dsi lcd (e) (1200x1920 native portrait) into landscape desktop mode on pi os.
 
-## Panel specifications
-- **Resolution**: 1200 x 1920 (native portrait orientation).
-- **Interface**: DSI ribbon cable to Pi 5 CAM/DISP port 0, or micro-HDMI via internal adapter.
-- **Touch controller**: Goodix GT911 / FT6336 I2C capacitive multi-touch interface.
-- **Power**: 5V logic rail from the MP2315 buck converter (approx 650mA with backlight at 100%).
+panel specs:
+- native panel resolution is 1200 x 1920 portrait, connected over dsi ribbon to pi 5 cam/disp 0
+- capacitive multi-touch over i2c (goodix gt911 / ft6336)
+- runs off the 5v buck rail (~650-700ma at full backlight)
 
-## Display rotation (Portrait to Desktop Landscape)
-Because the LCD panel is physically mounted sideways to give a wide 16:10 desktop aspect ratio (1920x1200):
+## rotating 90 degrees into landscape
+because the screen sits wide on the desk (1920x1200), wayfire needs a 90 degree transform in `~/.config/wayfire.ini`:
 
-### Wayland / Wayfire (`~/.config/wayfire.ini`)
-Add display transform block:
 ```ini
 [output:DSI-1]
 mode = 1200x1920@60000
 position = 0,0
 transform = 90
 ```
-Or set via command line dynamically:
+
+or to test from terminal:
 ```bash
 wlr-randr --output DSI-1 --transform 90
 ```
 
-## Capacitive touch matrix alignment
-When the display is rotated 90 degrees clockwise, the touch coordinates must be remapped to match the pixel grid.
+## fixing touch rotation
+rotating the display without fixing the touch matrix makes finger taps swap x and y axes. udev rule in `/etc/udev/rules.d/99-touchscreen.rules`:
 
-In `/etc/udev/rules.d/99-touchscreen.rules`:
 ```udev
 ENV{ID_INPUT_TOUCHSCREEN}=="1", ENV{LIBINPUT_CALIBRATION_MATRIX}="0 1 0 -1 0 1"
 ```
-Or for X11 / xinput:
-```bash
-xinput set-prop "Goodix Capacitive TouchScreen" "Coordinate Transformation Matrix" 0 1 0 -1 0 1 0 0 1
-```
 
-## Backlight brightness and sleep control
-The display backlight driver exposes standard sysfs handles:
-- **Path**: `/sys/class/backlight/rpi_backlight/brightness`
-- **Max level**: 255 (value read from `max_brightness`)
-- **Idle dimming**: Script dims brightness down to 30 when idle before turning display off completely via DPMS (`wlr-randr --output DSI-1 --off`).
+(for x11 fallback: `xinput set-prop "Goodix Capacitive TouchScreen" "Coordinate Transformation Matrix" 0 1 0 -1 0 1 0 0 1`)
 
-## Bench notes
-- Tested cold boot with 65W GaN adapter: screen initializes in under 4 seconds.
-- Touch tracking is responsive with zero noticeable jitter across the entire 10.1-inch glass surface.
-- Idle power draw at full brightness: 3.2W. Drops down to 0.4W when the LD2410 radar triggers screen sleep.
+## backlight dimming + radar sleep
+sysfs path `/sys/class/backlight/rpi_backlight/brightness` takes 0 to 255. `radar_presence.py` will dim backlight down when nobody is at the desk and turn off display output (`wlr-randr --output DSI-1 --off`) after 45s idle so the panel doesnt bake inside the enclosure (~3.5w screen active vs <0.4w sleeping).

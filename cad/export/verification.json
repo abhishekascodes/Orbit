@@ -1,0 +1,261 @@
+{
+  "assembly_bbox_mm": [
+    250.0,
+    134.412,
+    243.517
+  ],
+  "angle_degrees": 65.0,
+  "modeled_empty_air_ml_by_chamber_excluding_hardware": [
+    170.19,
+    170.19
+  ],
+  "modeled_empty_air_total_ml_excluding_hardware": 340.39,
+  "target_working_air_total_ml": 300,
+  "printable_instances": 30,
+  "hardware_envelopes": 20,
+  "tested_interference_mm3": [],
+  "parts": [
+    {
+      "part": "front_bezel",
+      "qty": 1,
+      "print_bbox_mm": [
+        250.0,
+        185.0,
+        22.0
+      ],
+      "solid_mm3": 187737.9,
+      "stl_facets": 9528
+    },
+    {
+      "part": "screen_retaining_tab",
+      "qty": 4,
+      "print_bbox_mm": [
+        17.0,
+        11.4,
+        9.45
+      ],
+      "solid_mm3": 851.1,
+      "stl_facets": 484
+    },
+    {
+      "part": "camera_carrier",
+      "qty": 1,
+      "print_bbox_mm": [
+        44.0,
+        20.8,
+        11.31
+      ],
+      "solid_mm3": 2395.1,
+      "stl_facets": 4328
+    },
+    {
+      "part": "camera_shutter_track",
+      "qty": 1,
+      "print_bbox_mm": [
+        39.2,
+        15.4,
+        2.8
+      ],
+      "solid_mm3": 294.2,
+      "stl_facets": 92
+    },
+    {
+      "part": "camera_shutter_slider",
+      "qty": 1,
+      "print_bbox_mm": [
+        20.8,
+        13.4,
+        3.05
+      ],
+      "solid_mm3": 240.3,
+      "stl_facets": 44
+    },
+    {
+      "part": "top_control_deck",
+      "qty": 1,
+      "print_bbox_mm": [
+        246.0,
+        38.0,
+        4.0
+      ],
+      "solid_mm3": 31603.0,
+      "stl_facets": 3064
+    },
+    {
+      "part": "microphone_pod",
+      "qty": 1,
+      "print_bbox_mm": [
+        87.8,
+        74.5,
+        8.23
+      ],
+      "solid_mm3": 14570.5,
+      "stl_facets": 5258
+    },
+    {
+      "part": "mic_retainer",
+      "qty": 1,
+      "print_bbox_mm": [
+        87.6,
+        9.4,
+        3.5
+      ],
+      "solid_mm3": 2068.2,
+      "stl_facets": 940
+    },
+    {
+      "part": "alignment_dowel",
+      "qty": 2,
+      "print_bbox_mm": [
+        2.94,
+        2.94,
+        5.09
+      ],
+      "solid_mm3": 33.5,
+      "stl_facets": 1048
+    },
+    {
+      "part": "acoustic_sub_box",
+      "qty": 1,
+      "print_bbox_mm": [
+        190.0,
+        57.45,
+        45.2
+      ],
+      "solid_mm3": 91166.1,
+      "stl_facets": 13852
+    },
+    {
+      "part": "speaker_baffle_left",
+      "qty": 1,
+      "print_bbox_mm": [
+        96.0,
+        58.1,
+        4.2
+      ],
+      "solid_mm3": 17317.4,
+      "stl_facets": 5920
+    },
+    {
+      "part": "speaker_baffle_right",
+      "qty": 1,
+      "print_bbox_mm": [
+        96.0,
+        58.1,
+        4.2
+      ],
+      "solid_mm3": 17317.4,
+      "stl_facets": 5920
+    },
+    {
+      "part": "passive_radiator_plate",
+      "qty": 2,
+      "print_bbox_mm": [
+        68.2,
+        51.6,
+        4.0
+      ],
+      "solid_mm3": 7047.5,
+      "stl_facets": 1720
+    },
+    {
+      "part": "rear_shell",
+      "qty": 1,
+      "print_bbox_mm": [
+        248.0,
+        129.78,
+        227.117
+      ],
+      "solid_mm3": 293068.2,
+      "stl_facets": 21212
+    },
+    {
+      "part": "rear_roof",
+      "qty": 1,
+      "print_bbox_mm": [
+        246.0,
+        13.3,
+        4.0
+      ],
+      "solid_mm3": 13013.7,
+      "stl_facets": 876
+    },
+    {
+      "part": "rear_service_panel",
+      "qty": 1,
+      "print_bbox_mm": [
+        240.4,
+        222.417,
+        18.0
+      ],
+      "solid_mm3": 171301.1,
+      "stl_facets": 10376
+    },
+    {
+      "part": "amplifier_sled",
+      "qty": 1,
+      "print_bbox_mm": [
+        58.0,
+        43.0,
+        7.5
+      ],
+      "solid_mm3": 8149.4,
+      "stl_facets": 1836
+    },
+    {
+      "part": "buck_sled",
+      "qty": 1,
+      "print_bbox_mm": [
+        56.0,
+        43.0,
+        7.5
+      ],
+      "solid_mm3": 7874.2,
+      "stl_facets": 1836
+    },
+    {
+      "part": "radar_cradle",
+      "qty": 1,
+      "print_bbox_mm": [
+        57.3,
+        12.8,
+        8.0
+      ],
+      "solid_mm3": 1276.8,
+      "stl_facets": 960
+    },
+    {
+      "part": "bme_intake_sled",
+      "qty": 1,
+      "print_bbox_mm": [
+        28.0,
+        30.0,
+        3.8
+      ],
+      "solid_mm3": 1395.1,
+      "stl_facets": 4724
+    },
+    {
+      "part": "pd_inlet_sled",
+      "qty": 1,
+      "print_bbox_mm": [
+        44.0,
+        17.4,
+        7.15
+      ],
+      "solid_mm3": 2225.0,
+      "stl_facets": 2628
+    },
+    {
+      "part": "desk_foot",
+      "qty": 4,
+      "print_bbox_mm": [
+        20.0,
+        18.0,
+        4.0
+      ],
+      "solid_mm3": 1401.3,
+      "stl_facets": 28
+    }
+  ]
+}

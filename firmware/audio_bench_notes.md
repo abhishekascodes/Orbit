@@ -1,31 +1,21 @@
-# Audio Subsystem Bench Notes
+# audio setup and bench checklist
 
-Bench test results for the audio input array and speaker amplifier.
+alsa device config and acoustic test plan for the respeaker array, uda1334a i2s dac, and tpa3116d2 amp once the printed box is ready.
 
-## Hardware setup
-- **Microphone Array**: ReSpeaker 6-Mic Circular Array connected via internal USB header.
-- **Power Amplifier**: TPA3116D2 2x50W stereo Class-D board running off the 20V PD rail.
-- **Transducers**: Two 40mm 4-ohm 5W full-range drivers mounted in the sealed 300cc PETG sub-enclosure, paired with a rear 70mm passive bass radiator.
-- **Audio Output**: PCM5102A I2S DAC connected to Pi 5 GPIO header (Pins 12, 35, 40 for BCLK, LRCK, DIN).
+## hardware chain
+- microphone input: respeaker 6-mic circular array inside the removable top pod (usb audio input)
+- speaker dac: adafruit uda1334a i2s breakout on pi 5 gpio pins 12, 35, 40 (keeps audio output alive even when mic usb power is flipped off)
+- amplifier: tpa3116d2 stereo board fed from the 20v pd rail
+- speakers: 2x dayton dma45-4 1.5" 4-ohm drivers + 2x dma45-pr 1.5" passive radiators inside the split 340.4 mL (~300 mL net) chamber
 
-## ALSA device mapping (Raspberry Pi OS)
-Listing devices with `aplay -l` and `arecord -l`:
-- Capture: `hw:CARD=Array,DEV=0` (6-channel 16-bit 16kHz PCM stream).
-- Playback: `hw:CARD=sndrpihifiberry,DEV=0` (stereo 24-bit 44.1kHz / 48kHz I2S stream).
+## alsa mapping on pi os
+once booted with `dtoverlay=hifiberry-dac` (or `i2s-mmap`) and usb mic connected, `aplay -l` and `arecord -l` should expose:
+- capture: `hw:CARD=Array,DEV=0` (respeaker multi-channel 16-bit 16khz)
+- playback: `hw:CARD=sndrpihifiberry,DEV=0` (i2s stereo out to the tpa3116d2 line input)
 
-In `~/.asoundrc`, set default capture to use channels 1-2 downmixed for testing, or raw multi-channel for beamforming experiments.
+going to set `~/.asoundrc` to route default capture to downmixed ch1-2 for simple voice tests before playing with raw 6-channel beamforming.
 
-## Frequency sweep test (150Hz to 3.5kHz)
-Ran the sweep generator script (`firmware/audio_test.py --speaker`):
-- **150Hz to 250Hz**: Passive radiator visibly oscillates. Bass is punchy and doesn't sound like a tin can thanks to the sealed 300cc chamber.
-- **500Hz to 2kHz**: Clean vocal range clarity. No obvious distortion at normal conversational listening levels (about 65 dBA measured at 1 meter).
-- **Enclosure resonance test**: Found a slight buzz around 380Hz where the front display bezel made contact with the main chassis. Adding a thin 1mm strip of adhesive closed-cell EVA foam along the mounting lip eliminated the rattle completely.
-
-## Noise floor and ground hum check
-- Before star grounding: Sharing the 5V logic ground return with the 20V amp ground produced an audible high-pitched squeal whenever the Pi 5 CPU jumped between idle and load states.
-- After star grounding: Moving the amp power and ground directly to the CH224K 20V pads lowered the idle noise floor significantly. Mic capture test (`--mic`) reports an idle room noise floor around -48 dBFS with zero 50Hz mains hum or buck converter whine.
-
-## Power rail stability under load
-- Monitored the 20V rail with an oscilloscope during maximum volume bursts.
-- Rail sag remained under 0.25V thanks to the 470uF low-ESR buffer capacitor placed right at the amp power terminals.
-- MP2315 5V buck converter stayed cool to the touch and maintained a solid 5.12V output to the Pi 5 header with no thermal throttling or undervoltage warnings in `dmesg`.
+## checks to run with `firmware/audio_test.py`
+1. seal test (`--speaker`): run the 150hz to 3.5khz sine sweep through the printed `acoustic_sub_box` before mounting the pi. listen around 380hz and lower bass frequencies for gasket leaks or baffle buzz, and tweak the 2mm eva foam compression on the `1.2 x 1.6mm` sealing groove if needed.
+2. ground hum check (`--mic`): measure idle room noise floor in dbfs and listen for switching whine when the pi cpu jumps under load. the star ground at the ch224k negative terminal keeps speaker returns off the sensor/mic ground lines.
+3. rail sag check: scope the 20v line and pololu 5v buck output during bass peaks to make sure the 470uf buffer cap keeps `vcgencmd get_throttled` clean at `0x0`.

@@ -1,45 +1,49 @@
-# Wiring Harness and Pinout Notes
+# wiring and gpio pinout
 
-Notes on how the power rails, audio lines, and sensor buses connect together inside the chassis.
+how the power rails, audio lines, and sensors wire up inside the shell so everything stays clean and doesn't hum.
 
-## Power routing (20V PD and 5V Buck)
-- **Main Input**: USB-C receptacle on the rear shell connects to the CH224K trigger board. Configured with a 6.8k resistor between CFG1 and GND to negotiate 20V @ 3.25A (65W) from my laptop GaN brick.
-- **20V Audio Rail**: Heavy 18 AWG silicone wires run straight from the CH224K output pads to the TPA3116D2 Class-D amplifier power terminals. Added a 470uF 35V low-ESR electrolytic capacitor across the amp input pads to smooth out sudden bass transients.
-- **5V Logic Rail**: A second pair of 18 AWG wires branches off the 20V pads into the MP2315 buck converter. The buck drops 20V down to a stable 5.1V (5A max).
-- **Powering the Pi 5**: Output of the buck converter runs directly to GPIO Pin 2 (5V) and Pin 6 (GND) on the Pi 40-pin header. Running power through the header pins instead of using the USB-C port saves internal depth and lets me keep wiring tucked underneath the board.
+## power distribution (20v pd + 5v buck)
+- rear usb-c port connects into the ch224k pd trigger board (`pd_inlet_sled`). configured for 20v @ 3.25a from a 65w laptop gan adapter.
+- 20v audio rail: 18 awg silicone wires run from the ch224k output straight to the tpa3116d2 amp board (`amplifier_sled`) with a 470uf 35v low-esr cap across the amp terminals to catch bass transients.
+- 5v logic rail: second pair of 18 awg wires feeds the pololu d24v50f5 5v 5a buck regulator (`buck_sled`).
+- pi 5 power: buck 5v output runs into gpio pin 2 (5v) and pin 6 (gnd) on the pi header instead of plugging a bulky usb-c plug into the side of the board. saves room inside the rear cover and lets me route wires underneath cleanly.
 
-## Grounding rules (avoiding ground loops)
-- Running a single star ground point right at the negative output of the CH224K.
-- The high-current speaker return currents go straight back to the 20V ground terminal. They do not share return wires with the sensitive microphone ground or I2C sensor lines, which keeps speaker buzz and switching whine out of the audio.
+## grounding notes
+- single star ground right at the negative output pad of the ch224k trigger.
+- high-current speaker return current goes straight back to the 20v negative pad instead of sharing return paths with the mic array or i2c sensor wires. mixing them is how you get switching whine and cpu buzz in your speakers.
 
-## 40-pin GPIO pinout map
-- **BME680 (Air Quality / Temp)**:
-  - VCC -> 3.3V (Pin 1)
-  - GND -> GND (Pin 9)
-  - SDA -> GPIO 2 (Pin 3)
-  - SCL -> GPIO 3 (Pin 5)
-  - Pulled up to 3.3V with internal resistors.
+## gpio map (pi 5 40-pin header)
+i2s audio dac (uda1334a -> line in on tpa3116d2):
+- bclk -> gpio 18 (pin 12)
+- wsel / lrck -> gpio 19 (pin 35)
+- din -> gpio 21 (pin 40)
+- vin -> 5v (pin 2 / buck rail), gnd -> pin 39
 
-- **LD2410 (24GHz mmWave Radar)**:
-  - VCC -> 5V (Pin 4)
-  - GND -> GND (Pin 14)
-  - TX -> GPIO 15 / RXD0 (Pin 10)
-  - RX -> GPIO 14 / TXD0 (Pin 8)
-  - Serial connection runs at 256,000 baud for fast presence detection.
+bme680 (temp / humidity / voc on bottom intake sled):
+- vcc -> 3.3v (pin 1)
+- gnd -> gnd (pin 9)
+- sda -> gpio 2 (pin 3)
+- scl -> gpio 3 (pin 5)
 
-- **EC11 Rotary Encoder (Volume & Navigation)**:
-  - Channel A -> GPIO 17 (Pin 11)
-  - Channel B -> GPIO 27 (Pin 13)
-  - Push Switch -> GPIO 22 (Pin 15)
-  - Common -> GND (Pin 20)
-  - Using internal pull-ups in software.
+ld2410 24ghz mmwave radar (behind front bezel plastic window):
+- vcc -> 5v (pin 4)
+- gnd -> gnd (pin 14)
+- tx -> gpio 15 / rxd0 (pin 10)
+- rx -> gpio 14 / txd0 (pin 8)
+- uart runs at 256,000 baud
 
-- **Audio Amp Controls**:
-  - MUTE -> GPIO 4 (Pin 7) - pulled low to mute during boot so there is no power-on pop through the speakers.
-  - FAULT -> GPIO 24 (Pin 18) - reads high if the TPA3116 overheats or shorts.
+ec11 rotary encoder (top right knob):
+- channel a -> gpio 17 (pin 11)
+- channel b -> gpio 27 (pin 13)
+- push switch -> gpio 22 (pin 15)
+- common -> gnd (pin 20), using internal software pull-ups
 
-- **Physical Privacy Switch**:
-  - SPDT slider switch mounted on the top bezel.
-  - One pole physically interrupts the 3.3V power lead to the Camera Module 3.
-  - Second pole interrupts the 5V USB power lead to the ReSpeaker mic array.
-  - Aux pin runs to GPIO 23 (Pin 16) as a status line so software knows when hardware privacy mode is engaged.
+amp control lines:
+- mute -> gpio 4 (pin 7), held low during boot so speakers dont pop on power-up
+- fault -> gpio 24 (pin 18), reads amp thermal/short fault status
+
+privacy cutoff (dpdt top switch + front shutter):
+- pole 1 cuts 5v power to the respeaker mic array usb feed
+- pole 2 sends a sense line to gpio 23 (pin 16) pulled to 3.3v/gnd so the ui knows privacy mode is flipped on
+- camera lens gets physically covered by the red sliding shutter printed on the bezel above the screen
+- audio playback stays alive because the uda1334a dac runs independently from the pi i2s pins
