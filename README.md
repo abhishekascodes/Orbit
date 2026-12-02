@@ -54,6 +54,8 @@ going for a warm light-mode desk interface instead of dark glowing gradients (`f
 
 bring-up scripts ready for hardware arrival:
 - `firmware/screen_test.py` - tkinter light mode ui states (idle / listening / speaking)
+- `firmware/controls_leds.py` - ec11 volume knob, privacy switch sense, amp mute, and sk6812 rgbw animations
+- `firmware/orbit_core.py` - main state loop wiring radar wake/sleep, privacy override, and voice events
 - `firmware/audio_test.py` - 150hz to 3.5khz speaker sweep + mic dbfs level check
 - `firmware/camera_test.py` - pi camera module 3 continuous autofocus bench + auto-framing crop
 - `firmware/radar_presence.py` - ld2410 uart parser (256k baud) for <85cm wake + 45s screen sleep
@@ -84,6 +86,8 @@ Orbit/
 │       └── parts/                # 22 .step and 22 .stl files ready to slice
 ├── docs/                         # pcb renders, schematic svg, cad preview, ui mockups
 ├── firmware/
+│   ├── orbit_core.py
+│   ├── controls_leds.py
 │   ├── screen_test.py
 │   ├── audio_test.py
 │   ├── audio_bench_notes.md
